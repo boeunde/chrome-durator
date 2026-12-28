@@ -1,0 +1,34 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const context=vm.createContext({atob}); vm.runInContext(fs.readFileSync('extension/filters.js','utf8'),context);
+const f=context.CalendarFilters;
+assert.equal(f.excluded({title:'Team LUNCH',calendarId:''},{keywords:['lunch']}),true);
+assert.equal(f.excluded({title:'점심 약속',calendarId:''},{keywords:['점심']}),true);
+assert.equal(f.excluded({title:'회의',calendarId:''},{keywords:['점심','']}),false);
+assert.equal(f.excluded({title:'회의',calendarId:'one@example.com'},{calendarIds:['one@example.com']}),true);
+assert.equal(f.excluded({title:'회의',calendarId:'two@example.com'},{calendarIds:['one@example.com']}),false);
+assert.equal(f.eventCalendarId(btoa('occurrence one@example.com')),'one@example.com');
+assert.equal(f.eventCalendarId('broken'), '');
+assert.equal(f.eventCalendarId(''), '');
+assert.equal(f.calendarId(btoa('one@example.com')),'one@example.com');
+assert.equal(f.excluded({title:'가',calendarId:''},{keywords:['가']}),true);
+const html=fs.readFileSync('tests/fixtures/multiday-popup.html','utf8');
+const encoded=html.match(/data-eventid="([^"]+)"/)[1]; const id=f.eventCalendarId(encoded);
+assert.ok(id.endsWith('@group.calendar.google.com'));
+const nodes=[...html.matchAll(/<[^/!][^>]*\bdata-id="[^"]*"[^>]*>/g)].map(match=>{
+ const attrs=Object.fromEntries([...match[0].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]]));
+ return {getAttribute:key=>attrs[key]||null,matches:()=>false,querySelector:()=>null};
+});
+const found=f.discoverCalendars({querySelectorAll:s=>s==='[data-id]'?nodes:[]});
+assert.ok(found.length >= 3);
+assert.ok(found.some(x=>x.name==='① 개인일정'));
+function textNode(text) {return {textContent:text,cloneNode:()=>({textContent:text,querySelectorAll:()=>[]})};}
+const event={getAttribute:key=>key==='data-eventid'?encoded:null,querySelector:()=>null};
+const popup={querySelector:s=>s==='[data-eventid]'?event:s.startsWith('#xDetDlgCal')?textNode('② 회사생활'):textNode('아크로버스')};
+const popupFound=f.discoverCalendars({querySelectorAll:s=>s==='[data-id]'?nodes:[popup]});
+assert.ok(popupFound.some(x=>x.id===id && x.name==='② 회사생활'));
+const metadata=f.popupMetadata({closest:s=>s==='.pdqVLc'?popup:null},found);
+assert.equal(metadata.calendarId,id);assert.equal(metadata.title,'아크로버스');
+assert.equal(f.excluded(metadata,{calendarIds:[id]}),true);
+assert.equal(f.excluded(metadata,{keywords:['아크로']}),true);
+assert.equal(f.excluded(metadata,{keywords:['회사생활']}),false);
+console.log('Filters: title-only substring matching, Unicode/case, blank rules, calendar identity and supplied popup/calendar menu mapping passed');

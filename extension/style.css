@@ -1,0 +1,67 @@
+.calendar-duration-badge {
+  font: inherit;
+  color: inherit;
+  opacity: .8;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#calendar-duration-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline-end: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--gm3-sys-color-on-surface, #3c4043);
+  font: 500 12px/20px Arial, sans-serif;
+  cursor: pointer;
+}
+#calendar-duration-toggle:hover { background: rgba(128, 128, 128, .12); }
+#calendar-duration-toggle:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+#calendar-duration-toggle:disabled { cursor: wait; opacity: .65; }
+#calendar-duration-toggle .calendar-duration-track {
+  display: block;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border: 1px solid #80868b;
+  border-radius: 12px;
+  background: #80868b;
+}
+#calendar-duration-toggle .calendar-duration-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+#calendar-duration-toggle[aria-checked="true"] .calendar-duration-track { background: #1a73e8; border-color: #1a73e8; }
+#calendar-duration-toggle[aria-checked="true"] .calendar-duration-track::after { left: 16px; }
+
+#calendar-duration-toggle[hidden],
+#calendar-duration-settings[hidden] { display: none !important; }
+#calendar-duration-settings {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: 0 0 auto;
+  margin-inline-end: 8px;
+  padding: 6px 10px;
+  border: 1px solid #80868b;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--gm3-sys-color-on-surface, #3c4043);
+  font: 500 12px/20px Arial, sans-serif;
+  cursor: pointer;
+}
+#calendar-duration-settings:hover { background: rgba(128,128,128,.12); }
+#calendar-duration-settings:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.calendar-duration-detail { font-size: .75em; font-weight: 400; }

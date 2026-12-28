@@ -1,0 +1,16 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const context=vm.createContext({});vm.runInContext(fs.readFileSync('extension/i18n.js','utf8'),context);
+const {t,normalizeLanguage,apply}=context.CalendarI18n;
+assert.equal(normalizeLanguage(undefined),'ko');assert.equal(normalizeLanguage('en'),'en');assert.equal(normalizeLanguage('fr'),'ko');
+const html=fs.readFileSync('extension/settings.html','utf8');
+for(const match of html.matchAll(/data-i18n(?:-placeholder)?="([^"]+)"/g))for(const lang of ['ko','en'])assert.notEqual(t(match[1],lang),match[1],match[1]);
+assert.ok(html.indexOf('id="language"')<html.indexOf('id="duration-format"'));
+const node={getAttribute:()=> 'save'},placeholder={getAttribute:()=> 'namePlaceholder'};
+const doc={documentElement:{},querySelectorAll:s=>s==='[data-i18n]'?[node]:[placeholder]};
+apply(doc,'en');assert.equal(doc.documentElement.lang,'en-001');assert.equal(node.textContent,'Save');assert.equal(placeholder.placeholder,'e.g. Public holidays');
+apply(doc,'ko');assert.equal(doc.documentElement.lang,'ko');assert.equal(node.textContent,'저장');
+const {format}=require('../extension/duration.js');
+assert.equal(format(150,'hours-minutes','en'),'(2 hr 30 min)');assert.equal(format(150,'minutes','en'),'(150 min)');
+assert.equal(format(1591,'hours-minutes','en'),'(26 hr 31 min)');assert.equal(format(30,'hours-minutes','en'),'(30 min)');
+assert.equal(format(120,'hours-minutes','en'),'(2 hr)');assert.equal(format(150,'hours-minutes','ko'),'(2시간 30분)');
+console.log('Language ordering, Korean default, complete UI translations, English duration formats and language switching passed');

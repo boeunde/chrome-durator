@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "version": "1.0.0",
+  "description": "Duration labels for Google Calendar in Chromium-based browsers.",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "chrome-durator"
+}
