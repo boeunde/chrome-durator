@@ -62,3 +62,7 @@ Durator는 Google Calendar 일정과 상세 팝업 제목 뒤에 소요 시간�
 설정은 캘린더 토글 옆의 ‘설정’ 버튼에서 열 수 있습니다. 기존 설정은 현재 크롬 프로필에 로컬로 보관되며, 일정 자체는 수정하지 않습니다. Google Calendar의 화면 구조와 지원하는 날짜·시간 형식에 의존하므로, 일부 일정이나 다른 브라우저에서는 추가 보정이 필요할 수 있습니다.
 
 Durator is an independent project and is not affiliated with or endorsed by Google.
+
+## Development credits
+
+Built with assistance from OpenAI Codex (GPT-6.1 Sol).
